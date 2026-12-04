@@ -7,6 +7,7 @@
 <div align="center">
 
 [![Paper](https://img.shields.io/badge/Paper-Nature%20Biomedical%20Engineering-1f6feb?style=for-the-badge)](https://www.nature.com/articles/s41551-026-01764-x)
+[![SharedIt](https://img.shields.io/badge/SharedIt-Free%20Read--Only%20Full%20Text-2ea44f?style=for-the-badge)](https://rdcu.be/iU1Y3AcB3EMa)
 [![arXiv](https://img.shields.io/badge/arXiv-2501.15579-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white)](https://arxiv.org/abs/2501.15579)
 [![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face%20Model-ConceptCLIP-f9d423?style=for-the-badge)](https://huggingface.co/JerrryNie/ConceptCLIP)
 [![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face%20Dataset-MedConcept--23M-ffb347?style=for-the-badge)](https://huggingface.co/datasets/JerrryNie/MedConcept-23M)
@@ -48,6 +49,7 @@ ConceptCLIP introduces a concept-enhanced biomedical vision-language pre-trainin
 ## Resources
 
 - **Published paper:** https://www.nature.com/articles/s41551-026-01764-x
+- **Free read-only full text (Nature SharedIt):** https://rdcu.be/iU1Y3AcB3EMa
 - **arXiv preprint:** https://arxiv.org/abs/2501.15579
 - **Model checkpoint:** https://huggingface.co/JerrryNie/ConceptCLIP
 - **Pre-training metadata (MedConcept-23M):** https://huggingface.co/datasets/JerrryNie/MedConcept-23M
