@@ -19,7 +19,15 @@ from xml.etree import ElementTree
 
 import requests
 from requests.adapters import HTTPAdapter
-from tqdm import tqdm
+try:
+    from tqdm import tqdm
+except ImportError:
+    class tqdm:
+        def __init__(self, iterable=None, **kwargs): self.iterable = iterable
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def __iter__(self): return iter(self.iterable or ())
+        def update(self, *_args): pass
 
 DEFAULT_INPUT_FILE = "medconcept_23m.jsonl"
 DEFAULT_OUTPUT_DIR = "downloaded_images"
@@ -51,7 +59,8 @@ def license_allowed(value, mode="all", allowlist=None):
 
 
 def _clean_path(value):
-    return str(value).replace("\\", "/").lstrip("/")
+    normalized = str(value).replace("\\", "/")
+    return re.sub(r"/+", "/", normalized).lstrip("/")
 
 
 def parse_image_path(value):
@@ -477,7 +486,12 @@ def main(argv=None):
     if not os.path.exists(args.input):
         parser.error(f"input file not found: {args.input}")
     os.makedirs(args.output, exist_ok=True)
-    print(f"Provenance manifest: {args.manifest}", flush=True)
+    print(
+        "PMC Cloud Service on AWS Open Data (s3://pmc-oa-opendata); article licenses "
+        "are mixed, and OA articles may contain third-party copyrighted figures "
+        "requiring separate permission. Provenance manifest: " + args.manifest,
+        flush=True,
+    )
     if args.skip_metadata:
         print("WARNING: --skip-metadata bypasses metadata filters.", flush=True)
     downloader = Downloader(max(1, args.workers), args.timeout, args.retries, args)
