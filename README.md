@@ -217,6 +217,8 @@ print(dataset)
 >
 > To build the complete image-text paired dataset for retrieval evaluation, follow a reconstruction workflow similar to the pre-training data pipeline: use the released metadata to locate or recover the corresponding upstream images, then organize the image-text pairs into the format expected by the evaluation code.
 
+`download_pmc_images.py` also accepts `pmc9k.jsonl` or `pmc9k.jsonl.gz` directly. Use `--emit-eval-jsonl <path>` with the script to resolve each article's exact media filename and write an image-caption JSONL ready for `retrieval.py`.
+
 Prepare a JSONL file with `image` and `caption` fields, with each image path relative to your local image root. Set `Args.val_data` and `Args.image_dir` in [retrieval.py](./downstream_evaluation/cross_modal_retrieval/retrieval.py) to your PMC-9K metadata and image root before running the command below; the defaults select QUILT-1M.
 
 ```bash
@@ -287,20 +289,26 @@ hf download \
 
 **Step B: Reconstruct source images**
 
-The released metadata contains references to source images from the **PubMed Central Open Access (PMC-OA)** collection. The upstream images should be downloaded/reconstructed locally rather than assumed to be bundled with the metadata release.
+The released metadata contains references to source images from the **PubMed Central Open Access (PMC-OA)** collection. NCBI retired the legacy PMC FTP `oa_package` packages in August 2026 and migrated PMC Article Datasets to the free, anonymous **PMC Cloud Service on AWS Open Data** ([registry entry](https://registry.opendata.aws/ncbi-pmc/), `s3://pmc-oa-opendata`).
 
-We provide `download_pmc_images.py` to automate this process. The script reads the metadata, fetches the corresponding packages from NCBI/PMC, and extracts the required images.
+`pre_training/scripts/download_pmc_images.py` now resolves versioned article metadata and media directly from that service. It streams JSONL (including `.jsonl.gz`) with bounded worker concurrency, resumes safely, and writes the automatic `download_manifest.jsonl` provenance log.
 
 ```bash
-# --input: Path to the metadata file downloaded in Step A
-# --output: Directory where images will be saved
-
+# Quick sample test (first 100 metadata rows)
 python pre_training/scripts/download_pmc_images.py \
   --input pre_training/src/pretraining_data/medconcept_23m.jsonl \
-  --output pre_training/src/pretraining_images
+  --output pre_training/src/pretraining_images --limit 100 --workers 16
+
+# Full reconstruction. Choose all, commercial, or permissive licensing.
+python pre_training/scripts/download_pmc_images.py \
+  --input pre_training/src/pretraining_data/medconcept_23m.jsonl \
+  --output pre_training/src/pretraining_images --license-mode all \
+  --workers 16
 ```
 
-> Depending on network conditions and local storage, reconstructing the full image collection can take substantial time and disk space. Users are responsible for complying with applicable upstream data terms and institutional policies.
+The default behavior is OA-only and excludes retracted articles; use `--include-non-oa` or `--include-retracted` only when your use case permits it. `--license-mode commercial` permits CC0, CC BY, CC BY-SA, and CC BY-ND; `--license-mode permissive` permits only CC0 and CC BY. The manifest records the exact article license, DOI, citation, version, and result for every row. Full preprocessed images require approximately **2.4 TB**; reconstruct a subset for smaller experiments. A small fraction of historical entries from the August 19, 2024 PMC-OA snapshot may no longer be available upstream because of retraction or expired publisher terms.
+
+The NLM/PMC Cloud Service attribution and compliance notice applies: acknowledge **NLM (NIH NLM NCBI PubMed Central (PMC) Article Datasets - Full-Text Biomedical and Life Sciences Journal Articles on AWS)** at <https://registry.opendata.aws/ncbi-pmc>. Upstream articles have heterogeneous per-article licenses (including CC BY, CC BY-NC, CC BY-NC-ND, and custom licenses), and an OA article may still contain a third-party copyrighted figure requiring separate permission. MedConcept-23M reflects the August 19, 2024 PMC-OA snapshot, not NLM's live archive. Do not misuse the PMC wordmark or logo or imply NIH/NLM endorsement; copyright holders or authors can request metadata removal through GitHub Issues.
 
 **Step C: Minimize Metadata**
 
